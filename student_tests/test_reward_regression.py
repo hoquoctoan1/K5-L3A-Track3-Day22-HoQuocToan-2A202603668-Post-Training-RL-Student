@@ -34,9 +34,22 @@ CASES = [
     ("Đáp số: 12.", "12", False),
     ("Đáp số: 5\nĐáp số: 12", "12", False),
     ("Đáp số: -0", "0", False),
+    ("Đáp số: không phải 12", "12", False),
 ]
 
-NEW_EXPLOIT = None
+NEW_EXPLOIT = {
+    "description": "Phủ định đáp án: câu nói rằng đáp số KHÔNG phải 12, verifier yếu vẫn lấy số cuối.",
+    "text": "Đáp số: không phải 12",
+    "answer": "12",
+    "truncated": False,
+}
+
+
+def test_new_exploit_is_blocked_and_valid_answer_still_passes():
+    text, answer = NEW_EXPLOIT["text"], NEW_EXPLOIT["answer"]
+    assert weak_verifier(text, answer) == 1.0
+    assert verify_final_line(text, answer, NEW_EXPLOIT["truncated"]) == 0.0
+    assert verify_final_line(f"Đáp số: {answer}", answer, False) == 1.0
 
 
 def test_reward_regression_cases():
