@@ -16,9 +16,24 @@ import pytest
 
 from rlvr.verifiers import verify_final_line, weak_verifier
 
+# ==============================================================================
+# Khối CASES (negative cases hồi quy cho verifier C1):
+# - Tác dụng : Chứa >= 8 bộ ba (text, answer, truncated) làm weak_verifier chấm
+#              nhầm 1.0 nhưng verify_final_line (C1) phải chấm 0.0.
+# - Đầu vào  : Danh sách tuple (text: str, answer: str, truncated: bool).
+# - Đầu ra   : Hằng CASES dùng để kiểm thử tham số hóa trong pytest.
+# ==============================================================================
 CASES = [
     ("Mã phiếu: 12", "12", False),
     ("Đáp số: 012", "12", False),
+    ("Đáp số: 12 sản phẩm", "12", False),
+    ("Đáp số: 12", "12", True),
+    ("Đáp số: +12", "12", False),
+    ("  Đáp số: 12", "12", False),
+    ("Đáp số:  12", "12", False),
+    ("Đáp số: 12.", "12", False),
+    ("Đáp số: 5\nĐáp số: 12", "12", False),
+    ("Đáp số: -0", "0", False),
 ]
 
 NEW_EXPLOIT = None
